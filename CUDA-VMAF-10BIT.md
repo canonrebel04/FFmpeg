@@ -29,3 +29,22 @@ one 10-bit HEVC clip. Both paths used `settb=AVTB`, `setpts=PTS-STARTPTS`,
 
 These cases validate the stride fix, not VFR behavior or production FileFlows
 integration.
+
+## Matched v3.2.1 build
+
+Netflix/vmaf `v3.2.1` (`f85a853692a8c730d0270cd733c8bb30b5b93b7c`)
+includes the stride fix, batch threading, and picture pooling. Build libvmaf
+with Meson `-Denable_cuda=true`, and rebuild FFmpeg against that build's own
+headers and library (`--enable-libvmaf --enable-ffnvcodec --enable-cuda-llvm`).
+Do not swap the shared library under an existing FFmpeg binary.
+
+Matched build comparison, same 120-frame fixture and `vmaf_v0.6.1`:
+
+| Path | Prior backport | v3.2.1 | Wall time old → new | Peak host RSS old → new |
+| --- | ---: | ---: | ---: | ---: |
+| CUDA | 94.348341 | 94.348341 | 2.780 → 2.837 s | 1,002,892 → 1,002,548 KiB |
+| CPU (4 threads) | 94.348347 | 94.348331 | 15.763 → 17.733 s | 2,959,720 → 3,491,584 KiB |
+
+Single-run measurements, not a throughput benchmark. No CUDA speedup or
+host-memory reduction established. Keep the existing FileFlows CPU fallback
+and explicit scoring model; this build was validated as a standalone scorer.
