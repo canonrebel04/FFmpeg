@@ -634,6 +634,7 @@ const FFFilter ff_vf_libvmaf = {
 #if CONFIG_LIBVMAF_CUDA_FILTER
 static const enum AVPixelFormat supported_formats[] = {
     AV_PIX_FMT_YUV420P,
+    AV_PIX_FMT_YUV420P10LE,
     AV_PIX_FMT_YUV444P16,
 };
 
